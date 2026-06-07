@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>maydAI — Situational Health & Wellness Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@400;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #1e1e1e;
+  --bg2: #181818;
+  --bg3: #141414;
+  --blue: #2563EB;
+  --blue-light: #3B82F6;
+  --blue-glow: rgba(37,99,235,0.28);
+  --lavender: #A78BFA;
+  --lavender-glow: rgba(167,139,250,0.22);
+  --mint: #34D399;
+  --mint-glow: rgba(52,211,153,0.22);
+  --ember: #F97316;
+  --ember-glow: rgba(249,115,22,0.24);
+  --maroon: #9E1B32;
+  --maroon-glow: rgba(158,27,50,0.24);
+  /* theme-aware accent (changes per tab) */
+  --accent: var(--blue-light);
+  --accent-glow: var(--blue-glow);
+  --accent-rgb: 59,130,246;
+  --text: #F2EDE6;
+  --text-muted: #9A9390;
+  --text-dim: #524E4B;
+  --border: rgba(255,255,255,0.07);
+  --glass: rgba(255,255,255,0.04);
+  --glass-hover: rgba(255,255,255,0.08);
+  --radius: 16px;
+  --radius-lg: 22px;
+  --font-display: 'Google Sans Display', 'Product Sans', 'Nunito Sans', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Jost', 'Google Sans', ui-rounded, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ─────────────────────────────────────────
+   ANIMATED CURVED GRADIENT LINE CANVAS
+───────────────────────────────────────── */
+#gradient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 1;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb),0.38); border-radius: 3px; }
+
+/* ════════════ NAV ════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 44px;
+  background: rgba(22, 22, 22, 0.25); /* High transparency */
+  backdrop-filter: blur(8px); /* Slight frosted glass */
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.2);
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 11px;
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 1.35rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-logo .logo-icon {
+  width: 30px; height: 30px;
+  background: linear-gradient(135deg, var(--accent), rgba(var(--accent-rgb),0.6));
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 14px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+  transition: background 0.5s ease, box-shadow 0.5s ease;
+}
+
+/* ════════════ HERO ════════════ */
+.hero {
+  position: relative; z-index: 1;
+  padding: 130px 44px 72px;
+  max-width: 1280px; margin: 0 auto;
+}
+
+.hero-inner {
+  background: rgba(255,255,255,0.025);
+  backdrop-filter: blur(32px) saturate(1.2);
+  -webkit-backdrop-filter: blur(32px) saturate(1.2);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 28px;
+  padding: 52px 56px 48px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 24px 64px rgba(0,0,0,0.35);
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(var(--accent-rgb),0.1);
+  border: 1px solid rgba(var(--accent-rgb),0.28);
+  color: var(--accent);
+  font-size: 0.68rem; font-weight: 700;
+  padding: 5px 13px; border-radius: 100px;
+  margin-bottom: 26px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: var(--font-body);
+  transition: background 0.5s, border-color 0.5s, color 0.5s;
+}
+
+.hero-badge .dot {
+  width: 5px; height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+  transition: background 0.5s;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.65); }
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  max-width: 760px;
+  margin-bottom: 20px;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+  transition: color 0.5s;
+}
+
+.hero p {
+  font-size: 1rem;
+  color: var(--text-muted);
+  max-width: 500px;
+  line-height: 1.78;
+  margin-bottom: 0;
+  font-weight: 300;
+}
+
+.hero-stats {
+  display: flex; gap: 36px; margin-top: 44px;
+  flex-wrap: wrap;
+}
+
+.stat { display: flex; flex-direction: column; gap: 4px; }
+
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 1.9rem; font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: 0.72rem; font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stat-divider { width: 1px; background: var(--border); align-self: stretch; }
+
+/* ════════════ TAB SECTION ════════════ */
+.tab-section {
+  position: relative; z-index: 1;
+  max-width: 1280px; margin: 0 auto;
+  padding: 0 44px 100px;
+}
+
+.section-header-glass {
+  background: rgba(255,255,255,0.025);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 18px;
+  padding: 28px 32px 22px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.22);
+}
+
+.tab-nav {
+  display: flex; gap: 5px;
+  background: rgba(0,0,0,0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 5px;
+  margin-top: 18px;
+  width: fit-content;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+.tab-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.82rem; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.22s;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.tab-btn .tab-icon { font-size: 0.92rem; }
+
+.tab-btn.active-blue {
+  background: rgba(37,99,235,0.16);
+  border-color: rgba(37,99,235,0.4);
+  color: var(--blue-light);
+  box-shadow: 0 2px 14px rgba(37,99,235,0.2), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+.tab-btn.active-lavender {
+  background: rgba(167,139,250,0.16);
+  border-color: rgba(167,139,250,0.4);
+  color: var(--lavender);
+  box-shadow: 0 2px 14px var(--lavender-glow), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+.tab-btn.active-mint {
+  background: rgba(52,211,153,0.14);
+  border-color: rgba(52,211,153,0.34);
+  color: var(--mint);
+  box-shadow: 0 2px 14px var(--mint-glow), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+.tab-btn.active-ember {
+  background: rgba(249,115,22,0.16);
+  border-color: rgba(249,115,22,0.4);
+  color: var(--ember);
+  box-shadow: 0 2px 14px var(--ember-glow), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+.tab-btn.active-maroon {
+  background: rgba(158,27,50,0.16);
+  border-color: rgba(158,27,50,0.4);
+  color: var(--maroon);
+  box-shadow: 0 2px 14px var(--maroon-glow), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeUp 0.3s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════ GLASS CARDS ════════════ */
+.glass-card {
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(24px) saturate(1.3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  padding: 30px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 12px 40px rgba(0,0,0,0.28);
+}
+.glass-card:hover { border-color: rgba(255,255,255,0.14); }
+
+.info-card {
+  background: rgba(255,255,255,0.028);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  padding: 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 6px 20px rgba(0,0,0,0.2);
+}
+
+.response-card {
+  background: rgba(255,255,255,0.018);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.07);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 22px;
+  min-height: 200px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+}
+
+.main-textarea {
+  width: 100%;
+  min-height: 138px;
+  background: rgba(0,0,0,0.28);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.9rem; line-height: 1.65; font-weight: 300;
+  padding: 14px 16px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  backdrop-filter: blur(6px);
+}
+.main-textarea::placeholder { color: var(--text-dim); }
+.main-textarea:focus { border-color: rgba(var(--accent-rgb),0.45); box-shadow: 0 0 0 3px rgba(var(--accent-rgb),0.09); }
+
+/* ════════════ PANEL GRID ════════════ */
+.panel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.panel-main { grid-column: 1 / 2; }
+.panel-side  { grid-column: 2 / 3; display: flex; flex-direction: column; gap: 18px; }
+
+.input-label {
+  font-size: 0.67rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 9px;
+  font-family: var(--font-body);
+}
+
+.submit-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 13px; flex-wrap: wrap; gap: 10px;
+}
+
+.hint-text { font-size: 0.73rem; color: var(--text-dim); font-weight: 300; }
+
+/* ─── 3D POP BUTTONS ─── */
+.btn-blue {
+  background: linear-gradient(160deg, #3B82F6 0%, #1D4ED8 100%);
+  color: #fff; border: none;
+  box-shadow: 0 6px 0 #1a3a9e, 0 8px 20px rgba(37,99,235,0.38), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-blue:hover    { transform: translateY(-2px); box-shadow: 0 8px 0 #1a3a9e, 0 14px 24px rgba(37,99,235,0.44), inset 0 1px 0 rgba(255,255,255,0.2); }
+.btn-blue:active   { transform: translateY(4px);  box-shadow: 0 2px 0 #1a3a9e, 0 3px 8px rgba(37,99,235,0.3); }
+
+.btn-lavender {
+  background: linear-gradient(160deg, #A78BFA 0%, #7C3AED 100%);
+  color: #fff; border: none;
+  box-shadow: 0 6px 0 #5b21b6, 0 8px 20px rgba(124,58,237,0.38), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-lavender:hover  { transform: translateY(-2px); box-shadow: 0 8px 0 #5b21b6, 0 14px 24px rgba(124,58,237,0.44), inset 0 1px 0 rgba(255,255,255,0.2); }
+.btn-lavender:active { transform: translateY(4px);  box-shadow: 0 2px 0 #5b21b6, 0 3px 8px rgba(124,58,237,0.3); }
+
+.btn-mint {
+  background: linear-gradient(160deg, #34D399 0%, #059669 100%);
+  color: #fff; border: none;
+  box-shadow: 0 6px 0 #047857, 0 8px 20px rgba(5,150,105,0.38), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-mint:hover  { transform: translateY(-2px); box-shadow: 0 8px 0 #047857, 0 14px 24px rgba(5,150,105,0.44), inset 0 1px 0 rgba(255,255,255,0.2); }
+.btn-mint:active { transform: translateY(4px);  box-shadow: 0 2px 0 #047857, 0 3px 8px rgba(5,150,105,0.3); }
+
+.btn-ember {
+  background: linear-gradient(160deg, #F97316 0%, #C2410C 100%);
+  color: #fff; border: none;
+  box-shadow: 0 6px 0 #9a3412, 0 8px 20px rgba(194,65,12,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-ember:hover  { transform: translateY(-2px); box-shadow: 0 8px 0 #9a3412, 0 14px 24px rgba(194,65,12,0.48), inset 0 1px 0 rgba(255,255,255,0.2); }
+.btn-ember:active { transform: translateY(4px);  box-shadow: 0 2px 0 #9a3412, 0 3px 8px rgba(194,65,12,0.3); }
+
+.btn-maroon {
+  background: linear-gradient(160deg, #BE123C 0%, #881337 100%);
+  color: #fff; border: none;
+  box-shadow: 0 6px 0 #4C0519, 0 8px 20px rgba(158,27,50,0.38), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-maroon:hover  { transform: translateY(-2px); box-shadow: 0 8px 0 #4C0519, 0 14px 24px rgba(158,27,50,0.48), inset 0 1px 0 rgba(255,255,255,0.2); }
+.btn-maroon:active { transform: translateY(4px);  box-shadow: 0 2px 0 #4C0519, 0 3px 8px rgba(158,27,50,0.3); }
+
+.action-btn {
+  font-family: var(--font-body);
+  font-size: 0.82rem; font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 11px 22px; border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  display: flex; align-items: center; gap: 7px;
+}
+.action-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+/* response content */
+.response-empty {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 200px; gap: 11px;
+  color: var(--text-dim);
+  font-size: 0.85rem; font-weight: 300;
+}
+.response-empty .empty-icon { font-size: 2rem; opacity: 0.22; }
+
+.response-content {
+  font-size: 0.88rem; line-height: 1.78;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-weight: 300;
+}
+.response-content h3 {
+  font-family: var(--font-display);
+  font-size: 1rem; font-weight: 700;
+  color: var(--text);
+  margin: 18px 0 7px;
+  display: flex; align-items: center; gap: 8px;
+}
+.response-content h3:first-child { margin-top: 0; }
+.response-content p { margin-bottom: 9px; }
+
+/* tags */
+.tag {
+  display: inline-block;
+  padding: 3px 10px; border-radius: 6px;
+  font-size: 0.67rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-right: 5px; margin-bottom: 5px;
+  font-family: var(--font-body);
+}
+.tag-blue     { background: rgba(37,99,235,0.13);   color: var(--blue-light); border: 1px solid rgba(37,99,235,0.22); }
+.tag-lavender { background: rgba(167,139,250,0.12); color: var(--lavender);   border: 1px solid rgba(167,139,250,0.22); }
+.tag-mint     { background: rgba(52,211,153,0.1);   color: var(--mint);       border: 1px solid rgba(52,211,153,0.18); }
+.tag-ember    { background: rgba(249,115,22,0.12);  color: var(--ember);      border: 1px solid rgba(249,115,22,0.22); }
+.tag-maroon   { background: rgba(158,27,50,0.12);   color: var(--maroon);     border: 1px solid rgba(158,27,50,0.22); }
+
+/* shimmer */
+.loading-shimmer { display: flex; flex-direction: column; gap: 11px; }
+.shimmer-line {
+  height: 13px; border-radius: 7px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.shimmer-line.w-full { width:100%; } .shimmer-line.w-3q { width:75%; }
+.shimmer-line.w-half { width:50%; } .shimmer-line.w-4q { width:88%; }
+
+/* quick items */
+.info-card-title {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.11em;
+  text-transform: uppercase; color: var(--text-dim);
+  margin-bottom: 13px; font-family: var(--font-body);
+}
+.quick-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.quick-item:last-child { border-bottom: none; }
+.quick-item:hover { opacity: 0.68; }
+.quick-icon { width: 30px; height: 30px; flex-shrink: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+.quick-text { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; font-weight: 300; }
+.quick-text strong { color: var(--text); font-weight: 600; display: block; font-size: 0.81rem; }
+
+/* scanner */
+.upload-zone {
+  border: 2px dashed rgba(var(--accent-rgb),0.28);
+  border-radius: var(--radius); padding: 44px 20px;
+  text-align: center; cursor: pointer;
+  transition: border-color 0.22s, background 0.22s;
+  position: relative; overflow: hidden;
+  background: rgba(0,0,0,0.18);
+  backdrop-filter: blur(8px);
+}
+.upload-zone:hover { border-color: rgba(var(--accent-rgb),0.55); background: rgba(var(--accent-rgb),0.04); }
+.upload-zone.has-image { border-style: solid; border-color: rgba(var(--accent-rgb),0.45); padding: 8px; }
+.upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; z-index: 1; }
+.upload-zone.has-image input[type="file"] { display: none; }
+.upload-icon { font-size: 2.2rem; margin-bottom: 10px; opacity: 0.4; }
+.upload-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 5px; font-family: var(--font-body); }
+.upload-sub { font-size: 0.78rem; color: var(--text-muted); font-weight: 300; }
+#scanner-preview { width: 100%; border-radius: 12px; max-height: 280px; object-fit: contain; display: block; }
+
+/* ── Scanner mode selector ── */
+.scan-mode-bar {
+  display: flex; gap: 6px; margin-bottom: 16px;
+  background: rgba(0,0,0,0.28);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px; padding: 5px;
+}
+.scan-mode-btn {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; color: var(--text-muted);
+  font-family: var(--font-body); font-size: 0.78rem; font-weight: 500;
+  cursor: pointer; transition: all 0.18s; white-space: nowrap;
+}
+.scan-mode-btn:hover { background: rgba(var(--accent-rgb),0.07); color: var(--text); }
+.scan-mode-btn.active {
+  background: rgba(var(--accent-rgb),0.16);
+  border-color: rgba(var(--accent-rgb),0.4);
+  color: var(--ember);
+  box-shadow: 0 2px 10px rgba(var(--accent-rgb),0.18), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+.scan-mode-desc {
+  font-size: 0.72rem; color: var(--text-dim); font-weight: 300;
+  margin: -8px 0 14px; font-style: italic;
+}
+/* describe textarea (reuses .main-textarea but with ember focus) */
+#scanner-description {
+  width: 100%; min-height: 110px;
+  background: rgba(0,0,0,0.28);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; color: var(--text);
+  font-family: var(--font-body); font-size: 0.9rem; line-height: 1.65; font-weight: 300;
+  padding: 14px 16px; resize: vertical; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+#scanner-description::placeholder { color: var(--text-dim); }
+#scanner-description:focus {
+  border-color: rgba(249,115,22,0.45);
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.09);
+}
+.describe-chips {
+  display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px;
+}
+.describe-chip {
+  background: rgba(249,115,22,0.09); border: 1px solid rgba(249,115,22,0.2);
+  color: rgba(249,115,22,0.75); padding: 3px 9px; border-radius: 20px;
+  font-size: 0.67rem; font-weight: 600; letter-spacing: 0.04em; cursor: default;
+}
+
+/* webcam modal */
+#webcam-modal {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.78);
+  backdrop-filter: blur(12px);
+  align-items: center; justify-content: center;
+}
+#webcam-modal.open { display: flex; animation: fadeUp 0.22s ease; }
+.webcam-box {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 22px;
+  padding: 28px;
+  width: min(520px, 94vw);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.07);
+  backdrop-filter: blur(24px);
+}
+.webcam-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.webcam-title {
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 700;
+  color: var(--text);
+}
+.webcam-close {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-muted); font-size: 1rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.18s;
+}
+.webcam-close:hover { background: rgba(255,255,255,0.14); color: var(--text); }
+#webcam-video {
+  width: 100%; border-radius: 14px;
+  background: #000; display: block;
+  max-height: 300px; object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+#webcam-canvas { display: none; }
+.webcam-status {
+  font-size: 0.75rem; color: var(--text-dim); text-align: center;
+  margin-top: 10px; font-weight: 300; min-height: 18px;
+}
+.webcam-actions {
+  display: flex; gap: 10px; margin-top: 16px; justify-content: center;
+}
+.btn-capture {
+  background: linear-gradient(160deg, #F97316 0%, #C2410C 100%);
+  color: #fff; border: none;
+  box-shadow: 0 6px 0 #9a3412, 0 8px 20px rgba(194,65,12,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+  font-family: var(--font-body); font-size: 0.85rem; font-weight: 700;
+  padding: 12px 28px; border-radius: 10px; cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-capture:hover  { transform: translateY(-2px); box-shadow: 0 8px 0 #9a3412, 0 14px 24px rgba(194,65,12,0.48), inset 0 1px 0 rgba(255,255,255,0.2); }
+.btn-capture:active { transform: translateY(4px);  box-shadow: 0 2px 0 #9a3412, 0 3px 8px rgba(194,65,12,0.3); }
+.btn-capture:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.btn-retake {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-muted); font-family: var(--font-body); font-size: 0.85rem; font-weight: 500;
+  padding: 12px 22px; border-radius: 10px; cursor: pointer;
+  transition: background 0.18s; display: none; align-items: center; gap: 6px;
+}
+.btn-retake:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+.btn-retake.show { display: flex; }
+.webcam-scanning-badge {
+  display: none; align-items: center; gap: 8px;
+  font-size: 0.78rem; color: var(--ember); font-weight: 500;
+  background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.25);
+  padding: 7px 14px; border-radius: 100px; margin-top: 14px;
+  justify-content: center;
+}
+.webcam-scanning-badge.show { display: flex; }
+
+/* history */
+.history-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 3px 11px;
+  font-size: 0.71rem; color: var(--text-muted);
+  cursor: pointer; margin: 3px;
+  transition: background 0.18s;
+  backdrop-filter: blur(6px);
+}
+.history-pill:hover { background: var(--glass-hover); color: var(--text); }
+
+/* disclaimer */
+.disclaimer-bar {
+  position: relative; z-index: 1;
+  background: rgba(249,115,22,0.055);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(249,115,22,0.14);
+  padding: 13px 44px;
+  text-align: center;
+  font-size: 0.73rem; font-weight: 300;
+  color: rgba(249,115,22,0.68);
+  line-height: 1.55;
+  font-family: var(--font-body);
+}
+
+/* helpers */
+.section-label {
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+  font-family: var(--font-body);
+  transition: color 0.5s;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.5vw, 2.3rem);
+  font-weight: 700; letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.divider { height: 1px; background: var(--border); margin: 22px 0; }
+
+.spinner {
+  display: inline-block; width: 15px; height: 15px;
+  border: 2px solid rgba(255,255,255,0.18);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin 0.65s linear infinite; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.warning-box {
+  background: rgba(249,115,22,0.07);
+  border: 1px solid rgba(249,115,22,0.2);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.78rem; font-weight: 300;
+  color: rgba(249,115,22,0.85);
+  display: flex; gap: 9px; align-items: flex-start;
+  margin-top: 11px;
+  backdrop-filter: blur(6px);
+}
+
+/* glow */
+.glow-blue     { box-shadow: 0 0 40px var(--blue-glow),     inset 0 1px 0 rgba(255,255,255,0.06); }
+.glow-lavender { box-shadow: 0 0 40px var(--lavender-glow), inset 0 1px 0 rgba(255,255,255,0.06); }
+.glow-mint     { box-shadow: 0 0 40px var(--mint-glow),     inset 0 1px 0 rgba(255,255,255,0.06); }
+.glow-ember    { box-shadow: 0 0 40px var(--ember-glow),    inset 0 1px 0 rgba(255,255,255,0.06); }
+.glow-maroon   { box-shadow: 0 0 40px var(--maroon-glow),   inset 0 1px 0 rgba(255,255,255,0.06); }
+
+@media (max-width: 900px) {
+  nav { padding: 14px 20px; }
+  .hero { padding: 108px 16px 52px; }
+  .hero-inner { padding: 36px 28px 32px; }
+  .tab-section { padding: 0 16px 60px; }
+  .panel-grid { grid-template-columns: 1fr; }
+  .panel-side { grid-column: 1; }
+  .tab-nav { overflow-x: auto; width: 100%; }
+  .hero-stats { gap: 22px; }
+  .stat-divider { display: none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="gradient-canvas"></canvas>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="logo-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" style="transform: rotate(-45deg);">
+        <rect x="2" y="6" width="20" height="12" rx="6" fill="none" stroke="#fff" stroke-width="2" />
+        <line x1="12" y1="6" x2="12" y2="18" stroke="#fff" stroke-width="2" />
+        <path d="M12 6 H8 A6 6 0 0 0 2 12 A6 6 0 0 0 8 18 H12 Z" fill="#fff" />
+      </svg>
+    </div>
+    maydAI
+  </a>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      AI-Powered Health Advisor
+    </div>
+    <h1>Your situational health<br/><em>advisor</em> at home.</h1>
+    <p>Instant guidance for medicines, blister pack scanning, household remedies, urgent care, and mental wellness — powered by advanced Vision AI.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">5</span>
+        <span class="stat-label">Specialized Modules</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num">Vision</span>
+        <span class="stat-label">AI Pill Scanner</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num">24/7</span>
+        <span class="stat-label">Available Anytime</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tab-section" id="main-tabs">
+  <div class="section-header-glass">
+    <div class="section-label" id="section-label-text">Advisory Modules</div>
+    <h2 class="section-title">Choose your situation.</h2>
+    <div class="tab-nav" id="tabNav">
+      <button class="tab-btn active-blue" data-tab="pharmacy" onclick="switchTab('pharmacy',this,'active-blue','blue')">
+        <span class="tab-icon">💊</span> Pharmacy
+      </button>
+      <button class="tab-btn" data-tab="scanner" onclick="switchTab('scanner',this,'active-ember','ember')">
+        <span class="tab-icon">📷</span> Scanner
+      </button>
+      <button class="tab-btn" data-tab="remedies" onclick="switchTab('remedies',this,'active-mint','mint')">
+        <span class="tab-icon">🌿</span> Home Remedies
+      </button>
+      <button class="tab-btn" data-tab="urgent" onclick="switchTab('urgent',this,'active-maroon','maroon')">
+        <span class="tab-icon">🚨</span> Urgent Care
+      </button>
+      <button class="tab-btn" data-tab="mind" onclick="switchTab('mind',this,'active-lavender','lavender')">
+        <span class="tab-icon">🧠</span> Mind & Mood
+      </button>
+    </div>
+  </div>
+
+  <div class="tab-panel active" id="panel-pharmacy">
+    <div class="panel-grid">
+      <div class="panel-main glass-card glow-blue">
+        <div class="input-label">Describe Your Symptoms or Condition</div>
+        <textarea id="pharmacy-input" class="main-textarea"
+          placeholder="e.g. I have a mild fever of 100°F, body aches, and a slight sore throat since yesterday. What OTC medicines should I take?"></textarea>
+        <div class="submit-row">
+          <span class="hint-text">AI will recommend medicines, dosage &amp; timings</span>
+          <button class="action-btn btn-blue" onclick="analyzeSymptoms()">
+            <span id="pharm-btn-text">Analyze Symptoms →</span>
+          </button>
+        </div>
+        <div class="divider"></div>
+        <div class="input-label">AI Response</div>
+        <div class="response-card" id="pharmacy-response">
+          <div class="response-empty"><div class="empty-icon">💊</div><span>Medicine recommendations will appear here</span></div>
+        </div>
+      </div>
+      <div class="panel-side">
+        <div class="info-card">
+          <div class="info-card-title">Quick Symptom Presets</div>
+          <div class="quick-item" onclick="fillPreset('pharmacy','Mild fever 99–100°F with chills and body aches, no other symptoms.')">
+            <div class="quick-icon" style="background:rgba(37,99,235,0.13);color:var(--blue-light)">🌡️</div>
+            <div class="quick-text"><strong>Fever & Chills</strong>Common viral or bacterial onset</div>
+          </div>
+          <div class="quick-item" onclick="fillPreset('pharmacy','Mild to moderate headache for 3 hours, likely tension headache from screen time.')">
+            <div class="quick-icon" style="background:rgba(37,99,235,0.13);color:var(--blue-light)">🤕</div>
+            <div class="quick-text"><strong>Headache</strong>Tension or migraine relief</div>
+          </div>
+          <div class="quick-item" onclick="fillPreset('pharmacy','Stomach ache, nausea, and loose motions since morning. No vomiting yet.')">
+            <div class="quick-icon" style="background:rgba(37,99,235,0.13);color:var(--blue-light)">🤢</div>
+            <div class="quick-text"><strong>Stomach / Nausea</strong>GI discomfort management</div>
+          </div>
+          <div class="quick-item" onclick="fillPreset('pharmacy','Seasonal allergies — runny nose, itchy eyes, sneezing frequently.')">
+            <div class="quick-icon" style="background:rgba(37,99,235,0.13);color:var(--blue-light)">🤧</div>
+            <div class="quick-text"><strong>Allergies</strong>Antihistamine guidance</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Session History</div>
+          <div id="pharmacy-history" style="padding:4px 0">
+            <span style="font-size:0.76rem;color:var(--text-dim)">No queries yet this session.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="webcam-modal">
+    <div class="webcam-box">
+      <div class="webcam-header">
+        <span class="webcam-title">📷 Live Webcam Scan</span>
+        <button class="webcam-close" onclick="closeWebcam()">✕</button>
+      </div>
+      <video id="webcam-video" autoplay playsinline muted></video>
+      <canvas id="webcam-canvas"></canvas>
+      <div class="webcam-status" id="webcam-status">Starting camera…</div>
+      <div class="webcam-scanning-badge" id="webcam-scanning-badge">
+        <span class="spinner"></span> Analyzing with Vision AI…
+      </div>
+      <div class="webcam-actions">
+        <button class="btn-retake" id="btn-retake" onclick="retakeWebcam()">↩ Retake</button>
+        <button class="btn-capture" id="btn-capture" onclick="captureAndScan()" disabled>
+          <span id="capture-btn-text">📸 Capture &amp; Scan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-scanner">
+    <div class="panel-grid">
+      <div class="panel-main glass-card glow-ember">
+
+        <!-- Mode selector -->
+        <div class="input-label">Identification Mode</div>
+        <div class="scan-mode-bar" id="scanModeBar">
+          <button class="scan-mode-btn active" data-mode="scan_only"         onclick="setScanMode('scan_only',this)">📷 Scan Only</button>
+          <button class="scan-mode-btn"         data-mode="describe_only"    onclick="setScanMode('describe_only',this)">✏️ Describe Only</button>
+          <button class="scan-mode-btn"         data-mode="scan_and_describe" onclick="setScanMode('scan_and_describe',this)">✨ Scan + Describe</button>
+        </div>
+        <p class="scan-mode-desc" id="scanModeDesc">Upload or capture a photo — Vision AI will identify the medicine from the image.</p>
+
+        <!-- Image upload (hidden in describe_only) -->
+        <div id="scannerUploadBlock">
+          <div class="input-label">Upload Blister Pack or Medicine Packaging</div>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="scanner-file" accept="image/*" onchange="handleImageUpload(event)" />
+            <div id="upload-placeholder">
+              <div class="upload-icon">📦</div>
+              <div class="upload-title">Drop image or click to upload</div>
+              <div class="upload-sub">Supports JPG, PNG, HEIC — blister pack, strip, or label</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description textarea (hidden in scan_only) -->
+        <div id="scannerDescribeBlock" style="display:none;margin-top:16px">
+          <div class="input-label">Describe the Medicine</div>
+          <textarea id="scanner-description"
+            placeholder="e.g. Blue and white capsule strip, name reads NOVOCIN-625, manufacturer Cipla, batch B2241, MFG Jun 2024, 10 tablets per strip"></textarea>
+          <div class="describe-chips">
+            <span class="describe-chip">Name / imprint</span>
+            <span class="describe-chip">Color &amp; shape</span>
+            <span class="describe-chip">Manufacturer</span>
+            <span class="describe-chip">Batch no.</span>
+            <span class="describe-chip">Dosage strength</span>
+            <span class="describe-chip">MFG / EXP date</span>
+          </div>
+        </div>
+
+        <div class="submit-row" style="margin-top:14px">
+          <span class="hint-text" id="scannerHintText">Vision AI will identify the medicine &amp; dosage</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="action-btn" id="liveScanBtn" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:var(--text-muted);box-shadow:0 4px 0 rgba(0,0,0,0.4)" onclick="openWebcam()">
+              📷 Live Scan
+            </button>
+            <button class="action-btn btn-ember" onclick="scanPill()">
+              <span id="scan-btn-text">Scan Medicine →</span>
+            </button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="input-label">Scan Result</div>
+        <div class="response-card" id="scanner-response">
+          <div class="response-empty"><div class="empty-icon">🔬</div><span>Medicine identification will appear here</span></div>
+        </div>
+      </div>
+      <div class="panel-side">
+        <div class="info-card" id="scanner-preview-card" style="display:none;padding:14px;">
+          <div class="info-card-title">Scanned Image</div>
+          <img id="scanner-preview" alt="Scanned medicine" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.18);backdrop-filter:blur(8px);display:block;" />
+          <button onclick="resetUploadZone()" style="margin-top:10px;width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text-muted);font-family:var(--font-body);font-size:0.78rem;font-weight:500;padding:8px 14px;border-radius:8px;cursor:pointer;transition:background 0.18s;" onmouseover="this.style.background='rgba(255,255,255,0.12)'" onmouseout="this.style.background='rgba(255,255,255,0.06)'">↩ Change Image</button>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">What Gets Identified</div>
+          <div class="quick-item"><div class="quick-icon" style="background:rgba(52,211,153,0.1);color:var(--mint)">✅</div><div class="quick-text"><strong>Medicine Name & Generic</strong>Both brand and generic names</div></div>
+          <div class="quick-item"><div class="quick-icon" style="background:rgba(52,211,153,0.1);color:var(--mint)">📋</div><div class="quick-text"><strong>Primary Use Cases</strong>What the medicine treats</div></div>
+          <div class="quick-item"><div class="quick-icon" style="background:rgba(52,211,153,0.1);color:var(--mint)">⚖️</div><div class="quick-text"><strong>Dosage & Timing</strong>Recommended frequency</div></div>
+          <div class="quick-item"><div class="quick-icon" style="background:rgba(249,115,22,0.1);color:var(--ember)">⚠️</div><div class="quick-text"><strong>Contraindications</strong>Side effects & warnings</div></div>
+        </div>
+        <div class="info-card" id="scannerTipsCard">
+          <div class="info-card-title">Tips for Best Results</div>
+          <div id="scannerTipsContent" style="font-size:0.78rem;color:var(--text-muted);line-height:1.85;font-weight:300">
+            📸 Ensure good lighting<br/>🔍 Keep text clearly visible<br/>📐 Lay flat, avoid shadows<br/>🗂️ Include the full label if possible
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-remedies">
+    <div class="panel-grid">
+      <div class="panel-main glass-card glow-mint" style="border-color:rgba(52,211,153,0.14)">
+        <div class="input-label" style="color:var(--mint)">Describe Your Situation & Available Items</div>
+        <textarea id="remedies-input" class="main-textarea"
+          placeholder="e.g. I have a minor insect bite on my arm, swelling a bit. I have turmeric, honey, aloe vera, and baking soda at home."></textarea>
+        <div class="submit-row">
+          <span class="hint-text">List what household items you have available</span>
+          <button class="action-btn btn-mint" onclick="getRemedies()">
+            <span id="remedy-btn-text">Find Remedy →</span>
+          </button>
+        </div>
+        <div class="divider"></div>
+        <div class="input-label" style="color:var(--mint)">MacGyver Mode — AI Response</div>
+        <div class="response-card" id="remedies-response" style="border-color:rgba(52,211,153,0.08)">
+          <div class="response-empty"><div class="empty-icon">🌿</div><span>Home remedy steps will appear here</span></div>
+        </div>
+      </div>
+      <div class="panel-side">
+        <div class="info-card" style="border-color:rgba(52,211,153,0.1)">
+          <div class="info-card-title" style="color:var(--mint)">Common Situations</div>
+          <div class="quick-item" onclick="fillPreset('remedies','Minor burn from touching a hot pan. I have honey, aloe vera, and cold water.')"><div class="quick-icon" style="background:rgba(249,115,22,0.1);color:var(--ember)">🔥</div><div class="quick-text"><strong>Minor Burn</strong>Heat or mild scalding</div></div>
+          <div class="quick-item" onclick="fillPreset('remedies','Insect bite — red bump, itching. Have turmeric, baking soda, ice, and coconut oil.')"><div class="quick-icon" style="background:rgba(52,211,153,0.1);color:var(--mint)">🦟</div><div class="quick-text"><strong>Insect Bite</strong>Reduce itch and swelling</div></div>
+          <div class="quick-item" onclick="fillPreset('remedies','Sore throat for a day. Have honey, ginger, lemon, salt, and warm water.')"><div class="quick-icon" style="background:rgba(52,211,153,0.1);color:var(--mint)">🍯</div><div class="quick-text"><strong>Sore Throat</strong>Natural soothing remedies</div></div>
+          <div class="quick-item" onclick="fillPreset('remedies','Small shallow cut on my palm, bleeding slowed. Have clean cloth and turmeric.')"><div class="quick-icon" style="background:rgba(167,139,250,0.1);color:var(--lavender)">🩹</div><div class="quick-text"><strong>Minor Cut</strong>Wound care at home</div></div>
+        </div>
+        <div class="info-card" style="border-color:rgba(52,211,153,0.1)">
+          <div class="info-card-title">Pantry AI Scans For</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;padding:3px 0">
+            <span class="tag tag-mint">Turmeric</span><span class="tag tag-mint">Honey</span><span class="tag tag-mint">Aloe Vera</span>
+            <span class="tag tag-mint">Ginger</span><span class="tag tag-mint">Coconut Oil</span><span class="tag tag-mint">Baking Soda</span>
+            <span class="tag tag-mint">Apple Cider Vinegar</span><span class="tag tag-mint">Neem</span><span class="tag tag-mint">Salt</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-urgent">
+    <div class="panel-grid">
+      <div class="panel-main glass-card glow-maroon" style="border-color:rgba(158,27,50,0.16)">
+        <div class="input-label" style="color:var(--maroon)">Describe Your Urgent Condition or Situation</div>
+        <textarea id="urgent-input" class="main-textarea"
+          placeholder="e.g. I have a severe headache and slight chest tightness since an hour. I also have a deep cut on my forearm still bleeding. What medicines and home remedies?"></textarea>
+        <div class="submit-row">
+          <span class="hint-text">AI will provide both medicine and home remedy guidance</span>
+          <button class="action-btn btn-maroon" onclick="getUrgentAdvice()">
+            <span id="urgent-btn-text">Get Urgent Help →</span>
+          </button>
+        </div>
+        <div class="divider"></div>
+        <div class="input-label" style="color:var(--maroon)">Combined Medicine & Remedy Response</div>
+        <div class="response-card" id="urgent-response" style="border-color:rgba(158,27,50,0.1)">
+          <div class="response-empty"><div class="empty-icon">🚨</div><span>Urgent care guidance will appear here</span></div>
+        </div>
+      </div>
+      <div class="panel-side">
+        <div class="info-card" style="border-color:rgba(158,27,50,0.13)">
+          <div class="info-card-title" style="color:var(--maroon)">Urgent Situation Presets</div>
+          <div class="quick-item" onclick="fillPreset('urgent','Sudden severe migraine with light sensitivity. Have paracetamol and ginger tea. What should I take?')"><div class="quick-icon" style="background:rgba(158,27,50,0.12);color:var(--maroon)">🤯</div><div class="quick-text"><strong>Severe Migraine</strong>Acute head pain management</div></div>
+          <div class="quick-item" onclick="fillPreset('urgent','Deep cut on finger, bleeding not stopping after 10 minutes. Have bandages, turmeric, antiseptic.')"><div class="quick-icon" style="background:rgba(158,27,50,0.12);color:var(--maroon)">🩸</div><div class="quick-text"><strong>Deep Cut / Wound</strong>Stop bleeding, immediate care</div></div>
+          <div class="quick-item" onclick="fillPreset('urgent','Suspected food poisoning — vomiting and diarrhea for 2 hours. Have ORS and ginger.')"><div class="quick-icon" style="background:rgba(158,27,50,0.12);color:var(--maroon)">🤮</div><div class="quick-text"><strong>Food Poisoning</strong>Rehydration and treatment</div></div>
+          <div class="quick-item" onclick="fillPreset('urgent','Severe acidity and chest burning. Have antacids, baking soda, and cold milk.')"><div class="quick-icon" style="background:rgba(158,27,50,0.12);color:var(--maroon)">🔥</div><div class="quick-text"><strong>Severe Acidity</strong>Immediate heartburn relief</div></div>
+        </div>
+        <div class="info-card" style="border-color:rgba(158,27,50,0.13)">
+          <div class="info-card-title" style="color:var(--maroon)">This Module Provides</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;padding:3px 0">
+            <span class="tag tag-maroon">OTC Medicines</span><span class="tag tag-maroon">Home Remedies</span>
+            <span class="tag tag-maroon">Dosage Guide</span><span class="tag tag-maroon">Step-by-Step</span><span class="tag tag-maroon">When to ER</span>
+          </div>
+          <div class="warning-box" style="margin-top:14px">⚠️ For life-threatening emergencies call your local emergency number immediately.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-mind">
+    <div class="panel-grid">
+      <div class="panel-main glass-card glow-lavender" style="border-color:rgba(167,139,250,0.14)">
+        <div class="input-label" style="color:var(--lavender)">Express What You're Feeling Right Now</div>
+        <textarea id="mind-input" class="main-textarea"
+          placeholder="e.g. I'm feeling a sudden wave of emptiness and anxiety out of nowhere. My thoughts are racing and I can't seem to calm down."></textarea>
+        <div class="submit-row">
+          <span class="hint-text">This is a safe, private space — share freely</span>
+          <button class="action-btn btn-lavender" onclick="getMentalSupport()">
+            <span id="mind-btn-text">Find Support →</span>
+          </button>
+        </div>
+        <div class="divider"></div>
+        <div class="input-label" style="color:var(--lavender)">Grounding & Coping Response</div>
+        <div class="response-card" id="mind-response" style="border-color:rgba(167,139,250,0.1)">
+          <div class="response-empty"><div class="empty-icon">🧠</div><span>Personalized coping techniques will appear here</span></div>
+        </div>
+      </div>
+      <div class="panel-side">
+        <div class="info-card" style="border-color:rgba(167,139,250,0.1)">
+          <div class="info-card-title" style="color:var(--lavender)">I'm Feeling…</div>
+          <div class="quick-item" onclick="fillPreset('mind','I feel a sudden wave of anxiety — my chest is tight and thoughts are racing.')"><div class="quick-icon" style="background:rgba(167,139,250,0.1);color:var(--lavender)">😰</div><div class="quick-text"><strong>Anxious / Panic</strong>Racing thoughts, chest tightness</div></div>
+          <div class="quick-item" onclick="fillPreset('mind','I feel an overwhelming emptiness and lack of motivation to do anything today.')"><div class="quick-icon" style="background:rgba(167,139,250,0.1);color:var(--lavender)">🌑</div><div class="quick-text"><strong>Empty / Low</strong>Sudden mood dip, low energy</div></div>
+          <div class="quick-item" onclick="fillPreset('mind','I feel irritated and on edge — small things are setting me off and I feel overwhelmed.')"><div class="quick-icon" style="background:rgba(249,115,22,0.1);color:var(--ember)">😤</div><div class="quick-text"><strong>Overwhelmed / Irritable</strong>Stress spillover</div></div>
+          <div class="quick-item" onclick="fillPreset('mind','I am overthinking a situation and cannot stop worrying about what might happen.')"><div class="quick-icon" style="background:rgba(167,139,250,0.1);color:var(--lavender)">🔄</div><div class="quick-text"><strong>Overthinking / Worry</strong>Looping negative thoughts</div></div>
+        </div>
+        <div class="info-card" style="border-color:rgba(167,139,250,0.1)">
+          <div class="info-card-title" style="color:var(--lavender)">Techniques Available</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;padding:3px 0">
+            <span class="tag tag-lavender">Box Breathing</span><span class="tag tag-lavender">CBT Reframe</span>
+            <span class="tag tag-lavender">5-4-3-2-1</span><span class="tag tag-lavender">Body Scan</span>
+            <span class="tag tag-lavender">Journaling</span><span class="tag tag-lavender">Grounding</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer-bar">
+  ⚠️ maydAI is an AI-powered advisory tool and is NOT a substitute for professional medical advice, diagnosis, or treatment.
+  Always consult a qualified healthcare provider. In an emergency, call your local emergency number immediately.
+</div>
+
+<script>
+/* ──────────────────────────────────────────────────
+   ANIMATED CURVED GRADIENT LINE BACKGROUND
+────────────────────────────────────────────────── */
+const canvas = document.getElementById('gradient-canvas');
+const ctx = canvas.getContext('2d');
+
+// Theme accent colors per tab
+const THEMES = {
+  blue:     { r:59,  g:130, b:246, sr:37,  sg:99,  sb:235 },
+  mint:     { r:52,  g:211, b:153, sr:16,  sg:185, sb:129 },
+  ember:    { r:249, g:115, b:22,  sr:234, sg:88,  sb:12  },
+  lavender: { r:167, g:139, b:250, sr:124, sg:58,  sb:237 },
+  maroon:   { r:158, g:27,  b:50,  sr:136, sg:19,  sb:55  }
+};
+
+let currentTheme = THEMES.blue;
+let targetTheme  = THEMES.blue;
+let themeT = 1;
+
+function lerpTheme(a, b, t) {
+  return {
+    r: a.r + (b.r-a.r)*t, g: a.g + (b.g-a.g)*t, b: a.b + (b.b-a.b)*t,
+    sr:a.sr+(b.sr-a.sr)*t, sg:a.sg+(b.sg-a.sg)*t, sb:a.sb+(b.sb-a.sb)*t
+  };
+}
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+let t = 0;
+function drawGradientLines() {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // animated theme interpolation
+  if (themeT < 1) { themeT = Math.min(1, themeT + 0.012); }
+  const th = lerpTheme(currentTheme, targetTheme, themeT);
+
+  // soft background wash
+  const bgGrad = ctx.createRadialGradient(w*0.3, h*0.2, 0, w*0.3, h*0.2, w*0.7);
+  bgGrad.addColorStop(0, `rgba(${th.sr},${th.sg},${th.sb},0.13)`);
+  bgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0,0,w,h);
+
+  const bgGrad2 = ctx.createRadialGradient(w*0.75, h*0.7, 0, w*0.75, h*0.7, w*0.6);
+  bgGrad2.addColorStop(0, `rgba(${th.r},${th.g},${th.b},0.07)`);
+  bgGrad2.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = bgGrad2;
+  ctx.fillRect(0,0,w,h);
+
+  // draw 3 layered curved gradient lines
+  const lines = [
+    { amp: h*0.08, freq: 0.0018, phase: t*0.4,       yBase: h*0.28, width: 3,   alpha: 0.55 },
+    { amp: h*0.10, freq: 0.0022, phase: t*0.28+1.2,  yBase: h*0.48, width: 1.5, alpha: 0.32 },
+    { amp: h*0.06, freq: 0.0015, phase: t*0.55+2.8,  yBase: h*0.68, width: 2.2, alpha: 0.22 }
+  ];
+
+  for (const line of lines) {
+    const steps = Math.ceil(w / 3) + 2;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const x = (i / steps) * w;
+      const y = line.yBase + Math.sin(x * line.freq + line.phase) * line.amp;
+      pts.push([x, y]);
+    }
+
+    // gradient along the curve (left→right)
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0,   `rgba(${th.r},${th.g},${th.b},0)`);
+    grad.addColorStop(0.15,`rgba(${th.r},${th.g},${th.b},${line.alpha})`);
+    grad.addColorStop(0.5, `rgba(${th.r},${th.g},${th.b},${line.alpha*1.4})`);
+    grad.addColorStop(0.85,`rgba(${th.r},${th.g},${th.b},${line.alpha})`);
+    grad.addColorStop(1,   `rgba(${th.r},${th.g},${th.b},0)`);
+
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i+1][0]) / 2;
+      const my = (pts[i][1] + pts[i+1][1]) / 2;
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    ctx.quadraticCurveTo(pts[pts.length-2][0], pts[pts.length-2][1], pts[pts.length-1][0], pts[pts.length-1][1]);
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth   = line.width;
+    ctx.lineCap     = 'round';
+
+    // glow pass
+    ctx.shadowColor = `rgba(${th.r},${th.g},${th.b},0.6)`;
+    ctx.shadowBlur  = 18;
+    ctx.stroke();
+    ctx.shadowBlur  = 0;
+  }
+
+  t += 0.072; // Decreased speed by 70%
+  requestAnimationFrame(drawGradientLines);
+}
+drawGradientLines();
+
+/* ──────────────────────────────────────────────────
+   THEME SWITCHING — updates CSS vars + canvas color
+────────────────────────────────────────────────── */
+const ACCENT_MAP = {
+  blue:     { accent:'#3B82F6', rgb:'59,130,246' },
+  mint:     { accent:'#34D399', rgb:'52,211,153' },
+  ember:    { accent:'#F97316', rgb:'249,115,22'  },
+  lavender: { accent:'#A78BFA', rgb:'167,139,250' },
+  maroon:   { accent:'#9E1B32', rgb:'158,27,50' }
+};
+
+function applyThemeAccent(themeKey) {
+  const a = ACCENT_MAP[themeKey];
+  if (!a) return;
+  document.documentElement.style.setProperty('--accent', a.accent);
+  document.documentElement.style.setProperty('--accent-rgb', a.rgb);
+  // canvas color transition
+  currentTheme = lerpTheme(currentTheme, targetTheme, themeT);
+  targetTheme  = THEMES[themeKey];
+  themeT = 0;
+}
+
+/* ──────────────────────────────────────────────────
+   TAB SWITCHING
+────────────────────────────────────────────────── */
+let currentTab = 'pharmacy';
+const tabClasses = ['active-blue','active-lavender','active-mint','active-ember','active-maroon'];
+
+function switchTab(tabId, btn, activeClass, themeKey) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => { tabClasses.forEach(c => b.classList.remove(c)); });
+  document.getElementById('panel-' + tabId).classList.add('active');
+  btn.classList.add(activeClass);
+  currentTab = tabId;
+  applyThemeAccent(themeKey);
+}
+
+/* ──────────────────────────────────────────────────
+   HELPERS
+────────────────────────────────────────────────── */
+function fillPreset(tab, text) {
+  const map = { pharmacy:'pharmacy-input', remedies:'remedies-input', mind:'mind-input', urgent:'urgent-input' };
+  if (map[tab]) document.getElementById(map[tab]).value = text;
+}
+
+function getHistory(key) {
+  try { return JSON.parse(localStorage.getItem('maydai_'+key)||'[]'); } catch { return []; }
+}
+function saveHistory(key, item) {
+  const h = getHistory(key); h.unshift({ q:item });
+  if (h.length > 8) h.pop();
+  localStorage.setItem('maydai_'+key, JSON.stringify(h));
+  renderHistory(key);
+}
+function renderHistory(key) {
+  const el = document.getElementById(key+'-history'); if (!el) return;
+  const h = getHistory(key);
+  if (!h.length) { el.innerHTML='<span style="font-size:0.76rem;color:var(--text-dim)">No queries yet.</span>'; return; }
+  el.innerHTML = h.map(i=>`<span class="history-pill" onclick="fillPreset('${key}',${JSON.stringify(i.q)})"><span>🕐</span> ${i.q.substring(0,38)}…</span>`).join('');
+}
+renderHistory('pharmacy');
+
+function setLoading(responseId, btnTextId) {
+  document.getElementById(responseId).innerHTML=`
+    <div class="loading-shimmer" style="padding:6px 0">
+      <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:13px;display:flex;align-items:center;gap:8px">
+        <span class="spinner"></span> Analyzing with maydAI…
+      </div>
+      <div class="shimmer-line w-full"></div><div class="shimmer-line w-4q"></div>
+      <div class="shimmer-line w-3q"></div><div class="shimmer-line w-full"></div>
+      <div class="shimmer-line w-half"></div><div class="shimmer-line w-4q"></div>
+    </div>`;
+  const btnText = document.getElementById(btnTextId);
+  if (btnText) { btnText.innerHTML=`<span class="spinner"></span> Processing…`; btnText.closest('button').disabled=true; }
+}
+
+function resetBtn(btnTextId, label) {
+  const btnText = document.getElementById(btnTextId);
+  if (btnText) { btnText.innerHTML=label; btnText.closest('button').disabled=false; }
+}
+
+function renderResponse(el, text) {
+  const lines = text.split('\n').filter(l=>l.trim());
+  let html = '';
+  for (const line of lines) {
+    const t2 = line.trim();
+    if (t2.startsWith('##')||(t2.startsWith('**')&&t2.endsWith('**'))||/^[A-Z][^a-z]*:/.test(t2)) {
+      html += `<h3>◆ ${t2.replace(/^#+\s*/,'').replace(/\*\*/g,'').replace(/:$/,'')}</h3>`;
+    } else if (t2.startsWith('-')||t2.startsWith('•')) {
+      html += `<p style="padding-left:11px">▸ ${t2.replace(/^[-•]\s*/,'')}</p>`;
+    } else if (t2.startsWith('⚠')||t2.toLowerCase().includes('warning')||t2.toLowerCase().includes('disclaimer')) {
+      html += `<div class="warning-box">⚠️ ${t2}</div>`;
+    } else if (t2) {
+      html += `<p>${t2}</p>`;
+    }
+  }
+  el.innerHTML=`<div class="response-content">${html}</div>`;
+}
+
+async function callBackend(endpoint, body) {
+  const resp = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await resp.json();
+  if (!resp.ok) throw new Error(data.error || 'Request failed');
+  return data.response;
+}
+
+// TAB 1
+async function analyzeSymptoms() {
+  const input = document.getElementById('pharmacy-input').value.trim();
+  if (!input) { alert('Please describe your symptoms first.'); return; }
+  setLoading('pharmacy-response','pharm-btn-text'); saveHistory('pharmacy',input);
+  try {
+    renderResponse(document.getElementById('pharmacy-response'), await callBackend('/api/pharmacy', { input }));
+  } catch(e) { document.getElementById('pharmacy-response').innerHTML=`<div class="warning-box">⚠️ ${e.message}</div>`; }
+  resetBtn('pharm-btn-text','Analyze Symptoms →');
+}
+
+// TAB 2
+let scannerImageBase64=null, scannerMediaType='image/jpeg';
+let currentScanMode = 'scan_only';
+
+const SCAN_MODE_META = {
+  scan_only: {
+    desc:  'Upload or capture a photo — Vision AI will identify the medicine from the image.',
+    hint:  'Vision AI will identify the medicine &amp; dosage',
+    btn:   'Scan Medicine →',
+    tips:  '📸 Ensure good lighting<br/>🔍 Keep text clearly visible<br/>📐 Lay flat, avoid shadows<br/>🗂️ Include the full label if possible'
+  },
+  describe_only: {
+    desc:  'Type what you can read on the pack — name, colour, shape, imprint, manufacturer, batch number, address, etc.',
+    hint:  'AI will identify the medicine from your description',
+    btn:   'Identify Medicine →',
+    tips:  '📝 Write the exact name printed on the pack<br/>🎨 Mention colour, shape and any imprinted codes<br/>🏭 Add manufacturer name or address<br/>📦 Batch number and MFG date narrow results'
+  },
+  scan_and_describe: {
+    desc:  'Combine a photo with extra details for the highest accuracy — describe anything hard to read in the image.',
+    hint:  'Combined image + description gives best results',
+    btn:   'Scan + Identify →',
+    tips:  '🤝 Use this when the image alone isn\'t clear<br/>📸 Upload the clearest image you can<br/>📝 Type any text you can read on the pack<br/>🔤 Spell out the medicine name if visible'
+  }
+};
+
+function setScanMode(mode, btn) {
+  currentScanMode = mode;
+
+  // update active button
+  document.querySelectorAll('.scan-mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const meta = SCAN_MODE_META[mode];
+  document.getElementById('scanModeDesc').textContent   = meta.desc;
+  document.getElementById('scannerHintText').innerHTML  = meta.hint;
+  document.getElementById('scan-btn-text').textContent  = meta.btn;
+  document.getElementById('scannerTipsContent').innerHTML = meta.tips;
+
+  // show/hide upload block
+  const showUpload = mode !== 'describe_only';
+  document.getElementById('scannerUploadBlock').style.display = showUpload ? '' : 'none';
+  document.getElementById('liveScanBtn').style.display        = showUpload ? '' : 'none';
+
+  // show/hide describe block
+  const showDesc = mode !== 'scan_only';
+  document.getElementById('scannerDescribeBlock').style.display = showDesc ? '' : 'none';
+}
+
+function showPreview(dataUrl, mediaType) {
+  scannerImageBase64 = dataUrl.split(',')[1];
+  scannerMediaType   = mediaType || 'image/jpeg';
+  document.getElementById('scanner-preview').src = dataUrl;
+  document.getElementById('scanner-preview-card').style.display = 'block';
+  document.getElementById('uploadZone').style.display = '';
+  document.getElementById('upload-placeholder').innerHTML = '<div style="font-size:1.5rem;margin-bottom:6px">✅</div><div style="font-size:0.85rem;font-weight:600;color:var(--mint)">Image loaded</div><div style="font-size:0.75rem;color:var(--text-dim);margin-top:4px">Drop another to replace</div>';
+}
+
+function resetUploadZone() {
+  scannerImageBase64 = null;
+  document.getElementById('scanner-preview').src = '';
+  document.getElementById('scanner-preview-card').style.display = 'none';
+  document.getElementById('scanner-file').value = '';
+  document.getElementById('upload-placeholder').innerHTML = '<div class="upload-icon">📦</div><div class="upload-title">Drop image or click to upload</div><div class="upload-sub">Supports JPG, PNG, HEIC — blister pack, strip, or label</div>';
+}
+
+function handleImageUpload(event) {
+  const file=event.target.files[0]; if (!file) return;
+  const reader=new FileReader();
+  reader.onload=e => showPreview(e.target.result, file.type);
+  reader.readAsDataURL(file);
+}
+
+async function scanPill() {
+  const mode        = currentScanMode;
+  const description = (document.getElementById('scanner-description')?.value || '').trim();
+
+  // client-side validation
+  if ((mode === 'scan_only' || mode === 'scan_and_describe') && !scannerImageBase64) {
+    alert('Please upload or capture a medicine image first.'); return;
+  }
+  if (mode === 'describe_only' && !description) {
+    alert('Please describe the medicine before submitting.'); return;
+  }
+  if (mode === 'scan_and_describe' && !description) {
+    alert('Please add a description to go alongside the image.'); return;
+  }
+
+  setLoading('scanner-response', 'scan-btn-text');
+
+  try {
+    const formData = new FormData();
+    formData.append('mode', mode);
+    if (description) formData.append('description', description);
+
+    // attach image for modes that need it
+    if (mode !== 'describe_only' && scannerImageBase64) {
+      const byteChars = atob(scannerImageBase64);
+      const byteArr   = new Uint8Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
+      formData.append('image', new Blob([byteArr], { type: scannerMediaType }), 'scan.jpg');
+    }
+
+    const resp = await fetch('/api/scanner', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Scan failed');
+    renderResponse(document.getElementById('scanner-response'), data.response);
+  } catch(e) {
+    document.getElementById('scanner-response').innerHTML=`<div class="warning-box">⚠️ ${e.message}</div>`;
+  }
+
+  const labels = { scan_only:'Scan Medicine →', describe_only:'Identify Medicine →', scan_and_describe:'Scan + Identify →' };
+  resetBtn('scan-btn-text', labels[mode] || 'Scan Medicine →');
+}
+
+// TAB 3
+async function getRemedies() {
+  const input=document.getElementById('remedies-input').value.trim();
+  if (!input) { alert('Please describe your situation.'); return; }
+  setLoading('remedies-response','remedy-btn-text');
+  try {
+    renderResponse(document.getElementById('remedies-response'), await callBackend('/api/remedies', { input }));
+  } catch(e) { document.getElementById('remedies-response').innerHTML=`<div class="warning-box">⚠️ ${e.message}</div>`; }
+  resetBtn('remedy-btn-text','Find Remedy →');
+}
+
+// TAB 4
+async function getUrgentAdvice() {
+  const input=document.getElementById('urgent-input').value.trim();
+  if (!input) { alert('Please describe your urgent situation.'); return; }
+  setLoading('urgent-response','urgent-btn-text');
+  try {
+    renderResponse(document.getElementById('urgent-response'), await callBackend('/api/urgent', { input }));
+  } catch(e) { document.getElementById('urgent-response').innerHTML=`<div class="warning-box">⚠️ ${e.message}</div>`; }
+  resetBtn('urgent-btn-text','Get Urgent Help →');
+}
+
+// TAB 5
+async function getMentalSupport() {
+  const input=document.getElementById('mind-input').value.trim();
+  if (!input) { alert("Please share what you're feeling."); return; }
+  setLoading('mind-response','mind-btn-text');
+  try {
+    renderResponse(document.getElementById('mind-response'), await callBackend('/api/mind', { input }));
+  } catch(e) { document.getElementById('mind-response').innerHTML=`<div class="warning-box">⚠️ ${e.message}</div>`; }
+  resetBtn('mind-btn-text','Find Support →');
+}
+
+// WEBCAM
+let webcamStream = null;
+let capturedBase64 = null;
+
+async function openWebcam() {
+  const modal = document.getElementById('webcam-modal');
+  const video = document.getElementById('webcam-video');
+  const btnCapture = document.getElementById('btn-capture');
+  const btnRetake = document.getElementById('btn-retake');
+  const status = document.getElementById('webcam-status');
+  const badge = document.getElementById('webcam-scanning-badge');
+
+  // reset state
+  capturedBase64 = null;
+  video.style.display = 'block';
+  btnCapture.disabled = true;
+  btnRetake.classList.remove('show');
+  badge.classList.remove('show');
+  document.getElementById('capture-btn-text').innerHTML = '📸 Capture &amp; Scan';
+  status.textContent = 'Starting camera…';
+  modal.classList.add('open');
+
+  try {
+    webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = webcamStream;
+    video.onloadedmetadata = () => {
+      status.textContent = 'Camera ready — hold the pack clearly in frame.';
+      btnCapture.disabled = false;
+    };
+  } catch(err) {
+    status.textContent = '⚠️ Camera access denied. Please allow camera permission and try again.';
+    btnCapture.disabled = true;
+  }
+}
+
+function closeWebcam() {
+  const modal = document.getElementById('webcam-modal');
+  modal.classList.remove('open');
+  if (webcamStream) { webcamStream.getTracks().forEach(t => t.stop()); webcamStream = null; }
+  capturedBase64 = null;
+}
+
+function retakeWebcam() {
+  const video = document.getElementById('webcam-video');
+  const btnRetake = document.getElementById('btn-retake');
+  const btnCapture = document.getElementById('btn-capture');
+  const status = document.getElementById('webcam-status');
+  capturedBase64 = null;
+  video.style.display = 'block';
+  btnRetake.classList.remove('show');
+  btnCapture.disabled = false;
+  document.getElementById('capture-btn-text').innerHTML = '📸 Capture &amp; Scan';
+  status.textContent = 'Camera ready — hold the pack clearly in frame.';
+}
+
+async function captureAndScan() {
+  const video = document.getElementById('webcam-video');
+  const canvas = document.getElementById('webcam-canvas');
+  const btnCapture = document.getElementById('btn-capture');
+  const btnRetake = document.getElementById('btn-retake');
+  const status = document.getElementById('webcam-status');
+  const badge = document.getElementById('webcam-scanning-badge');
+
+  // capture frame
+  canvas.width  = video.videoWidth  || 1280;
+  canvas.height = video.videoHeight || 720;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  capturedBase64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+
+  video.style.display = 'none';
+  btnCapture.disabled = true;
+  btnRetake.classList.add('show');
+  badge.classList.add('show');
+  document.getElementById('capture-btn-text').innerHTML = '<span class="spinner"></span> Scanning…';
+  status.textContent = 'Captured — sending to Vision AI…';
+
+  try {
+    const byteChars = atob(capturedBase64);
+    const byteArr = new Uint8Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
+    const formData = new FormData();
+    formData.append('image', new Blob([byteArr], { type: 'image/jpeg' }), 'webcam.jpg');
+
+    const resp = await fetch('/api/scanner', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Scan failed');
+
+    // show captured frame as preview in upload zone FIRST
+    showPreview('data:image/jpeg;base64,' + capturedBase64, 'image/jpeg');
+    
+    // then close the webcam and clear the capturedBase64 state
+    closeWebcam();
+    
+    // finally render the response
+    renderResponse(document.getElementById('scanner-response'), data.response);
+  } catch(err) {
+    badge.classList.remove('show');
+    btnCapture.disabled = false;
+    document.getElementById('capture-btn-text').innerHTML = '📸 Capture &amp; Scan';
+    status.textContent = '⚠️ ' + err.message;
+  }
+}
+
+// close modal on backdrop click
+document.getElementById('webcam-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeWebcam();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key==='Enter') {
+    if (currentTab==='pharmacy') analyzeSymptoms();
+    else if (currentTab==='scanner') scanPill();
+    else if (currentTab==='remedies') getRemedies();
+    else if (currentTab==='urgent') getUrgentAdvice();
+    else if (currentTab==='mind') getMentalSupport();
+  }
+});
+</script>
+</body>
+</html>
